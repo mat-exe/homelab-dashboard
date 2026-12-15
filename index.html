@@ -1,179 +1,246 @@
-# --- PARAMETRES A ADAPTER ---
-$IP_HA    = "http://192.168.1.10:8123"
-$REPO_URL = "https://github.com/mat-exe/homelab-dashboardd.git"
-$WORK_DIR = "$HOME\homelab-repo"
-# -----------------------------
-
-if (-not (Test-Path $WORK_DIR)) {
-    New-Item -ItemType Directory -Path $WORK_DIR | Out-Null
-}
-
-$lines = @(
-    '<!DOCTYPE html>',
-    '<html lang="fr">',
-    '<head>',
-    '  <meta charset="utf-8">',
-    '  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">',
-    '  <meta name="apple-mobile-web-app-capable" content="yes">',
-    '  <title>Homelab Maison</title>',
-    '  <style>',
-    '    * { box-sizing: border-box; }',
-    '    body { margin: 0; padding: 18px; background-color: #9be7df; color: #1e293b; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }',
-    '    .top { overflow: hidden; margin-bottom: 16px; }',
-    '    .top-left { float: left; }',
-    '    .top-right { float: right; text-align: right; }',
-    '    .titre { font-size: 22px; font-weight: 600; color: #0f766e; }',
-    '    .sous-titre { font-size: 13px; color: #334155; }',
-    '    .heure { font-size: 26px; font-weight: 300; color: #0f766e; }',
-    '    .carte { background-color: #ffffff; border-radius: 12px; padding: 16px; margin-bottom: 14px; }',
-    '    .carte-titre { font-size: 14px; font-weight: 600; color: #475569; margin-bottom: 10px; }',
-    '    .temp-ligne { overflow: hidden; }',
-    '    .temp-chiffre { float: left; font-size: 36px; font-weight: 600; color: #0f766e; }',
-    '    .temp-boutons { float: right; margin-top: 4px; }',
-    '    .btn { display: inline-block; padding: 10px 14px; margin-left: 8px; border-radius: 8px; background-color: #e2e8f0; color: #0f172a; font-size: 15px; font-weight: 600; text-decoration: none; }',
-    '    .btn-vert { background-color: #22c55e; color: #ffffff; }',
-    '    .btn-bleu { background-color: #0284c7; color: #ffffff; }',
-    '    .btn-off { background-color: #cbd5e1; color: #334155; }',
-    '    .ligne-maison { overflow: hidden; padding: 8px 0; border-bottom: 1px solid #f1f5f9; }',
-    '    .ligne-maison:last-child { border-bottom: none; }',
-    '    .maison-label { float: left; font-size: 15px; font-weight: 600; padding-top: 6px; }',
-    '    .maison-action { float: right; }',
-    '    .grille { overflow: hidden; }',
-    '    .lien { float: left; width: 48%; margin-right: 4%; margin-bottom: 12px; padding: 14px; border-radius: 10px; background-color: #f8fafc; border: 1px solid #e2e8f0; text-decoration: none; color: #0f172a; }',
-    '    .lien:nth-child(2n) { margin-right: 0; }',
-    '    .lien-nom { font-size: 16px; font-weight: 600; margin-bottom: 4px; }',
-    '    .lien-etat { font-size: 12px; color: #16a34a; }',
-    '  </style>',
-    '</head>',
-    '<body>',
-    '  <div class="top">',
-    '    <div class="top-left">',
-    '      <div class="titre">Homelab Maison</div>',
-    '      <div class="sous-titre">Tout fonctionne normalement</div>',
-    '    </div>',
-    '    <div class="top-right"><div id="heure" class="heure">--:--</div></div>',
-    '  </div>',
-    '  <div class="carte">',
-    '    <div class="carte-titre">Température de la maison</div>',
-    '    <div class="temp-ligne">',
-    '      <div id="temp" class="temp-chiffre">20.0°C</div>',
-    '      <div class="temp-boutons">',
-    '        <a href="#" class="btn" onclick="changerTemp(-0.5); return false;">-0.5°</a>',
-    '        <a href="#" class="btn btn-vert" onclick="changerTemp(0.5); return false;">+0.5°</a>',
-    '        <a href="#" class="btn btn-bleu" onclick="envoyerTemp(); return false;">Envoyer</a>',
-    '      </div>',
-    '    </div>',
-    '    <div id="temp-info" class="sous-titre" style="margin-top: 8px;">Consigne enregistrée : 20.0°C</div>',
-    '  </div>',
-    '  <div class="carte">',
-    '    <div class="carte-titre">Maison rapide</div>',
-    '    <div class="ligne-maison">',
-    '      <div class="maison-label">Lampe / Prise salon</div>',
-    '      <div class="maison-action"><a href="#" id="btn-lampe" class="btn btn-off" onclick="basculerLampe(); return false;">Éteinte</a></div>',
-    '    </div>',
-    '    <div class="ligne-maison">',
-    '      <div class="maison-label">Mode nuit</div>',
-    '      <div class="maison-action"><a href="#" id="btn-nuit" class="btn btn-off" onclick="basculerNuit(); return false;">Désactivé</a></div>',
-    '    </div>',
-    '  </div>',
-    '  <div class="carte">',
-    '    <div class="carte-titre">Services du homelab</div>',
-    '    <div class="grille">',
-    '      <a class="lien" href="__IP_HA__"><div class="lien-nom">Home Assistant</div><div class="lien-etat">● Domotique</div></a>',
-    '      <a class="lien" href="http://192.168.1.10:8006"><div class="lien-nom">Proxmox</div><div class="lien-etat">● Serveur</div></a>',
-    '      <a class="lien" href="http://192.168.1.10:9000"><div class="lien-nom">Portainer</div><div class="lien-etat">● Conteneurs</div></a>',
-    '      <a class="lien" href="http://192.168.1.10:3000"><div class="lien-nom">Monitoring</div><div class="lien-etat">● État système</div></a>',
-    '    </div>',
-    '  </div>',
-    '  <script>',
-    '    var URL_WEBHOOK_TEMP = "__IP_HA__/api/webhook/set_temp";',
-    '    var URL_WEBHOOK_MAISON = "__IP_HA__/api/webhook/maison_action";',
-    '    var temperature = 20.0;',
-    '    var lampeAllumee = false;',
-    '    var modeNuit = false;',
-    '    try {',
-    '      if (window.localStorage) {',
-    '        var savedTemp = localStorage.getItem("homelab_temp");',
-    '        if (savedTemp !== null && !isNaN(parseFloat(savedTemp))) { temperature = parseFloat(savedTemp); }',
-    '        lampeAllumee = localStorage.getItem("homelab_lampe") === "1";',
-    '        modeNuit = localStorage.getItem("homelab_nuit") === "1";',
-    '      }',
-    '    } catch (e) {}',
-    '    function majHeure() {',
-    '      var d = new Date();',
-    '      var h = (d.getHours() < 10 ? "0" : "") + d.getHours();',
-    '      var m = (d.getMinutes() < 10 ? "0" : "") + d.getMinutes();',
-    '      document.getElementById("heure").innerHTML = h + ":" + m;',
-    '    }',
-    '    function afficherTemp(texteStatut) {',
-    '      document.getElementById("temp").innerHTML = temperature.toFixed(1) + "°C";',
-    '      document.getElementById("temp-info").innerHTML = texteStatut || ("Consigne enregistrée : " + temperature.toFixed(1) + "°C");',
-    '    }',
-    '    function changerTemp(ecart) {',
-    '      temperature = Math.round((temperature + ecart) * 10) / 10;',
-    '      try { if (window.localStorage) { localStorage.setItem("homelab_temp", String(temperature)); } } catch (e) {}',
-    '      afficherTemp("Nouvelle consigne prête : " + temperature.toFixed(1) + "°C");',
-    '    }',
-    '    function posterJson(url, payload, onDone) {',
-    '      try {',
-    '        var xhr = new XMLHttpRequest();',
-    '        xhr.open("POST", url, true);',
-    '        xhr.setRequestHeader("Content-Type", "application/json");',
-    '        xhr.onreadystatechange = function () { if (xhr.readyState === 4) { onDone(xhr.status >= 200 && xhr.status < 300); } };',
-    '        xhr.send(JSON.stringify(payload));',
-    '      } catch (e) { onDone(false); }',
-    '    }',
-    '    function envoyerTemp() {',
-    '      afficherTemp("Envoi de " + temperature.toFixed(1) + "°C...");',
-    '      posterJson(URL_WEBHOOK_TEMP, { temperature: temperature }, function (ok) {',
-    '        if (ok) { afficherTemp("Consigne envoyée : " + temperature.toFixed(1) + "°C"); }',
-    '        else { afficherTemp("Enregistré localement (" + temperature.toFixed(1) + "°C) — webhook non joint"); }',
-    '      });',
-    '    }',
-    '    function afficherMaison() {',
-    '      var btnLampe = document.getElementById("btn-lampe");',
-    '      btnLampe.innerHTML = lampeAllumee ? "Allumée" : "Éteinte";',
-    '      btnLampe.className = lampeAllumee ? "btn btn-vert" : "btn btn-off";',
-    '      var btnNuit = document.getElementById("btn-nuit");',
-    '      btnNuit.innerHTML = modeNuit ? "Activé" : "Désactivé";',
-    '      btnNuit.className = modeNuit ? "btn btn-bleu" : "btn btn-off";',
-    '    }',
-    '    function basculerLampe() {',
-    '      lampeAllumee = !lampeAllumee;',
-    '      try { if (window.localStorage) { localStorage.setItem("homelab_lampe", lampeAllumee ? "1" : "0"); } } catch (e) {}',
-    '      afficherMaison();',
-    '      posterJson(URL_WEBHOOK_MAISON, { item: "lampe_salon", state: lampeAllumee }, function () {});',
-    '    }',
-    '    function basculerNuit() {',
-    '      modeNuit = !modeNuit;',
-    '      try { if (window.localStorage) { localStorage.setItem("homelab_nuit", modeNuit ? "1" : "0"); } } catch (e) {}',
-    '      afficherMaison();',
-    '      posterJson(URL_WEBHOOK_MAISON, { item: "mode_nuit", state: modeNuit }, function () {});',
-    '    }',
-    '    majHeure(); afficherTemp(); afficherMaison(); setInterval(majHeure, 1000);',
-    '  </script>',
-    '</body>',
-    '</html>'
-)
-
-$finalHtml = ($lines -join "`n").Replace("__IP_HA__", $IP_HA)
-$indexPath = Join-Path $WORK_DIR "index.html"
-Set-Content -Path $indexPath -Value $finalHtml -Encoding UTF8
-Write-Host "Fichier genere : $indexPath" -ForegroundColor Green
-
-$gitCmd = Get-Command git -ErrorAction SilentlyContinue
-if ($gitCmd) {
-    Push-Location $WORK_DIR
-    if (-not (Test-Path (Join-Path $WORK_DIR ".git"))) {
-        git init
-        git branch -M main
-        git remote add origin $REPO_URL
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Homelab Maison</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 18px;
+      background-color: #9be7df;
+      color: #1e293b;
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
     }
-    git add index.html
-    git commit -m "Update homelab dashboard"
-    git push -u origin main
-    Pop-Location
-    Write-Host "Push termine !" -ForegroundColor Green
-} else {
-    Write-Host "Git n'est pas installe : ouvrez '$indexPath' avec le Bloc-notes pour copier le HTML." -ForegroundColor Yellow
-}
+    .top { overflow: hidden; margin-bottom: 16px; }
+    .top-left { float: left; }
+    .top-right { float: right; text-align: right; }
+    .titre { font-size: 22px; font-weight: 600; color: #0f766e; }
+    .sous-titre { font-size: 13px; color: #334155; }
+    .heure { font-size: 26px; font-weight: 300; color: #0f766e; }
+
+    .carte {
+      background-color: #ffffff;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .carte-titre { font-size: 14px; font-weight: 600; color: #475569; margin-bottom: 10px; }
+
+    .temp-ligne { overflow: hidden; }
+    .temp-chiffre { float: left; font-size: 36px; font-weight: 600; color: #0f766e; }
+    .temp-boutons { float: right; margin-top: 4px; }
+
+    .btn {
+      display: inline-block;
+      padding: 10px 14px;
+      margin-left: 8px;
+      border-radius: 8px;
+      background-color: #e2e8f0;
+      color: #0f172a;
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .btn-vert { background-color: #22c55e; color: #ffffff; }
+    .btn-bleu { background-color: #0284c7; color: #ffffff; }
+    .btn-off { background-color: #cbd5e1; color: #334155; }
+
+    .ligne-maison {
+      overflow: hidden;
+      padding: 8px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .ligne-maison:last-child { border-bottom: none; }
+    .maison-label { float: left; font-size: 15px; font-weight: 600; padding-top: 6px; }
+    .maison-action { float: right; }
+
+    .grille { overflow: hidden; }
+    .lien {
+      float: left;
+      width: 48%;
+      margin-right: 4%;
+      margin-bottom: 12px;
+      padding: 14px;
+      border-radius: 10px;
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      text-decoration: none;
+      color: #0f172a;
+    }
+    .lien:nth-child(2n) { margin-right: 0; }
+    .lien-nom { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+    .lien-etat { font-size: 12px; color: #16a34a; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <div class="top-left">
+      <div class="titre">Homelab Maison</div>
+      <div class="sous-titre">Tout fonctionne normalement</div>
+    </div>
+    <div class="top-right">
+      <div id="heure" class="heure">--:--</div>
+    </div>
+  </div>
+
+  <div class="carte">
+    <div class="carte-titre">Température de la maison</div>
+    <div class="temp-ligne">
+      <div id="temp" class="temp-chiffre">20.0°C</div>
+      <div class="temp-boutons">
+        <a href="#" class="btn" onclick="changerTemp(-0.5); return false;">-0.5°</a>
+        <a href="#" class="btn btn-vert" onclick="changerTemp(0.5); return false;">+0.5°</a>
+        <a href="#" class="btn btn-bleu" onclick="envoyerTemp(); return false;">Envoyer</a>
+      </div>
+    </div>
+    <div id="temp-info" class="sous-titre" style="margin-top: 8px;">Consigne enregistrée : 20.0°C</div>
+  </div>
+
+  <div class="carte">
+    <div class="carte-titre">Maison rapide</div>
+    <div class="ligne-maison">
+      <div class="maison-label">Lampe / Prise salon</div>
+      <div class="maison-action">
+        <a href="#" id="btn-lampe" class="btn btn-off" onclick="basculerLampe(); return false;">Éteinte</a>
+      </div>
+    </div>
+    <div class="ligne-maison">
+      <div class="maison-label">Mode nuit</div>
+      <div class="maison-action">
+        <a href="#" id="btn-nuit" class="btn btn-off" onclick="basculerNuit(); return false;">Désactivé</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="carte">
+    <div class="carte-titre">Services du homelab</div>
+    <div class="grille">
+      <a class="lien" href="http://192.168.1.10:8123">
+        <div class="lien-nom">Home Assistant</div>
+        <div class="lien-etat">● Domotique</div>
+      </a>
+      <a class="lien" href="http://192.168.1.10:8006">
+        <div class="lien-nom">Proxmox</div>
+        <div class="lien-etat">● Serveur</div>
+      </a>
+      <a class="lien" href="http://192.168.1.10:9000">
+        <div class="lien-nom">Portainer</div>
+        <div class="lien-etat">● Conteneurs</div>
+      </a>
+      <a class="lien" href="http://192.168.1.10:3000">
+        <div class="lien-nom">Monitoring</div>
+        <div class="lien-etat">● État système</div>
+      </a>
+    </div>
+  </div>
+
+  <script>
+    var URL_WEBHOOK_TEMP = "http://192.168.1.10:8123/api/webhook/set_temp";
+    var URL_WEBHOOK_MAISON = "http://192.168.1.10:8123/api/webhook/maison_action";
+
+    var temperature = 20.0;
+    var lampeAllumee = false;
+    var modeNuit = false;
+
+    try {
+      if (window.localStorage) {
+        var savedTemp = localStorage.getItem("homelab_temp");
+        if (savedTemp !== null && !isNaN(parseFloat(savedTemp))) {
+          temperature = parseFloat(savedTemp);
+        }
+        lampeAllumee = localStorage.getItem("homelab_lampe") === "1";
+        modeNuit = localStorage.getItem("homelab_nuit") === "1";
+      }
+    } catch (e) {}
+
+    function majHeure() {
+      var d = new Date();
+      var h = (d.getHours() < 10 ? "0" : "") + d.getHours();
+      var m = (d.getMinutes() < 10 ? "0" : "") + d.getMinutes();
+      document.getElementById("heure").innerHTML = h + ":" + m;
+    }
+
+    function afficherTemp(texteStatut) {
+      document.getElementById("temp").innerHTML = temperature.toFixed(1) + "°C";
+      document.getElementById("temp-info").innerHTML = texteStatut || ("Consigne enregistrée : " + temperature.toFixed(1) + "°C");
+    }
+
+    function changerTemp(ecart) {
+      temperature = Math.round((temperature + ecart) * 10) / 10;
+      try {
+        if (window.localStorage) {
+          localStorage.setItem("homelab_temp", String(temperature));
+        }
+      } catch (e) {}
+      afficherTemp("Nouvelle consigne prête : " + temperature.toFixed(1) + "°C");
+    }
+
+    function posterJson(url, payload, onDone) {
+      try {
+        var xhr = new XMLHttpRequest();
+        xhr.open("POST", url, true);
+        xhr.setRequestHeader("Content-Type", "application/json");
+        xhr.onreadystatechange = function () {
+          if (xhr.readyState === 4) {
+            onDone(xhr.status >= 200 && xhr.status < 300);
+          }
+        };
+        xhr.send(JSON.stringify(payload));
+      } catch (e) {
+        onDone(false);
+      }
+    }
+
+    function envoyerTemp() {
+      afficherTemp("Envoi de " + temperature.toFixed(1) + "°C...");
+      posterJson(URL_WEBHOOK_TEMP, { temperature: temperature }, function (ok) {
+        if (ok) {
+          afficherTemp("Consigne envoyée : " + temperature.toFixed(1) + "°C");
+        } else {
+          afficherTemp("Enregistré localement (" + temperature.toFixed(1) + "°C) — webhook non joint");
+        }
+      });
+    }
+
+    function afficherMaison() {
+      var btnLampe = document.getElementById("btn-lampe");
+      btnLampe.innerHTML = lampeAllumee ? "Allumée" : "Éteinte";
+      btnLampe.className = lampeAllumee ? "btn btn-vert" : "btn btn-off";
+
+      var btnNuit = document.getElementById("btn-nuit");
+      btnNuit.innerHTML = modeNuit ? "Activé" : "Désactivé";
+      btnNuit.className = modeNuit ? "btn btn-bleu" : "btn btn-off";
+    }
+
+    function basculerLampe() {
+      lampeAllumee = !lampeAllumee;
+      try {
+        if (window.localStorage) {
+          localStorage.setItem("homelab_lampe", lampeAllumee ? "1" : "0");
+        }
+      } catch (e) {}
+      afficherMaison();
+      posterJson(URL_WEBHOOK_MAISON, { item: "lampe_salon", state: lampeAllumee }, function () {});
+    }
+
+    function basculerNuit() {
+      modeNuit = !modeNuit;
+      try {
+        if (window.localStorage) {
+          localStorage.setItem("homelab_nuit", modeNuit ? "1" : "0");
+        }
+      } catch (e) {}
+      afficherMaison();
+      posterJson(URL_WEBHOOK_MAISON, { item: "mode_nuit", state: modeNuit }, function () {});
+    }
+
+    majHeure();
+    afficherTemp();
+    afficherMaison();
+    setInterval(majHeure, 1000);
+  </script>
+</body>
+</html>
