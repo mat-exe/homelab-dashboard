@@ -4,134 +4,247 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>Mon Homelab</title>
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Homelab</title>
   <style>
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 20px;
-      background-color: #0f172a;
-      color: #f8fafc;
+      padding: 16px;
+      background-color: #9be7df;
+      color: #1e293b;
       font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
     }
-    .header {
-      margin-bottom: 20px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid #1e293b;
-    }
-    .header h1 {
-      margin: 0 0 4px 0;
-      font-size: 26px;
-      font-weight: 600;
-    }
-    .header p {
-      margin: 0;
-      color: #94a3b8;
-      font-size: 14px;
-    }
-    .grid {
+    .topbar {
       overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .status-left {
+      float: left;
+    }
+    .status-title {
+      font-size: 20px;
+      font-weight: 600;
+      color: #0f766e;
+    }
+    .status-sub {
+      font-size: 12px;
+      color: #475569;
+    }
+    .clock-right {
+      float: right;
+      text-align: right;
+    }
+    .clock-time {
+      font-size: 24px;
+      font-weight: 300;
+      color: #0f766e;
+    }
+    .clock-date {
+      font-size: 11px;
+      color: #475569;
     }
     .card {
-      float: left;
-      width: 48%;
-      margin-right: 4%;
-      margin-bottom: 16px;
-      padding: 16px;
-      background-color: #1e293b;
-      border-radius: 10px;
-      text-decoration: none;
-      color: #f8fafc;
+      background-color: #ffffff;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
     }
-    .card:nth-child(2n) {
+    .card-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 10px;
+    }
+    .row {
+      overflow: hidden;
+    }
+    .col-3 {
+      float: left;
+      width: 33.33%;
+      text-align: center;
+      padding: 6px 4px;
+    }
+    .col-2 {
+      float: left;
+      width: 50%;
+      padding: 6px;
+    }
+    .ring {
+      width: 72px;
+      height: 72px;
+      line-height: 64px;
+      margin: 0 auto 8px auto;
+      border-radius: 50%;
+      border: 4px solid #cbd5e1;
+      font-size: 16px;
+      font-weight: 600;
+      color: #0f172a;
+    }
+    .ring-green { border-color: #22c55e; }
+    .ring-teal { border-color: #14b8a6; }
+    .ring-blue { border-color: #3b82f6; }
+    .metric-label {
+      font-size: 12px;
+      color: #64748b;
+    }
+    .bar-wrap {
+      margin-bottom: 10px;
+    }
+    .bar-head {
+      font-size: 12px;
+      margin-bottom: 4px;
+      color: #334155;
+    }
+    .bar-bg {
+      width: 100%;
+      height: 8px;
+      background-color: #e2e8f0;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 8px;
+      background-color: #16a34a;
+    }
+    .docker-boxes {
+      margin-bottom: 10px;
+    }
+    .d-box {
+      display: inline-block;
+      width: 18px;
+      height: 12px;
+      margin-right: 4px;
+      margin-bottom: 4px;
+      background-color: #22c55e;
+      border-radius: 2px;
+    }
+    .docker-big {
+      font-size: 22px;
+      font-weight: 600;
+      color: #0f172a;
+    }
+    .services-grid {
+      overflow: hidden;
+    }
+    .svc-link {
+      float: left;
+      width: 23.5%;
+      margin-right: 2%;
+      margin-bottom: 10px;
+      padding: 10px;
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      text-decoration: none;
+      color: #0f172a;
+    }
+    .svc-link:nth-child(4n) {
       margin-right: 0;
     }
-    .badge {
-      display: inline-block;
-      padding: 3px 8px;
-      border-radius: 6px;
-      background-color: #14532d;
-      color: #86efac;
-      font-size: 12px;
-      margin-bottom: 8px;
-    }
-    .title {
-      font-size: 18px;
-      font-weight: 600;
-      margin-bottom: 4px;
-    }
-    .desc {
+    .svc-name {
       font-size: 13px;
-      color: #cbd5e1;
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+    .svc-dot {
+      font-size: 11px;
+      color: #16a34a;
     }
   </style>
 </head>
 <body>
-  <div class="header">
-    <h1>Mon Homelab</h1>
-    <p>Accès rapide — iPad 2</p>
+  <div class="topbar">
+    <div class="status-left">
+      <div class="status-title">System operating normally</div>
+      <div class="status-sub">Homelab — iPad 2</div>
+    </div>
+    <div class="clock-right">
+      <div id="clockTime" class="clock-time">--:--</div>
+      <div id="clockDate" class="clock-date">Chargement...</div>
+    </div>
   </div>
 
-  <div class="grid">
-    <a class="card" href="http://192.168.1.10:8006">
-      <div class="badge">Serveur</div>
-      <div class="title">Proxmox</div>
-      <div class="desc">Machines virtuelles et conteneurs</div>
-    </a>
-
-    <a class="card" href="http://192.168.1.10:8123">
-      <div class="badge">Domotique</div>
-      <div class="title">Home Assistant</div>
-      <div class="desc">Capteurs et automatisations</div>
-    </a>
-
-    <a class="card" href="http://192.168.1.10:9000">
-      <div class="badge">Docker</div>
-      <div class="title">Portainer</div>
-      <div class="desc">Gestion des services</div>
-    </a>
-
-    <a class="card" href="http://192.168.1.10:3000">
-      <div class="badge">Suivi</div>
-      <div class="title">Monitoring</div>
-      <div class="desc">État du réseau et ressources</div>
-    </a>
+  <div class="card">
+    <div class="card-title">État système</div>
+    <div class="row">
+      <div class="col-3">
+        <div class="ring ring-green">8%</div>
+        <div class="metric-label">CPU</div>
+      </div>
+      <div class="col-3">
+        <div class="ring ring-teal">37°</div>
+        <div class="metric-label">Température</div>
+      </div>
+      <div class="col-3">
+        <div class="ring ring-blue">53%</div>
+        <div class="metric-label">Mémoire</div>
+      </div>
+    </div>
   </div>
+
+  <div class="row">
+    <div class="col-2">
+      <div class="card">
+        <div class="card-title">Stockage</div>
+        <div class="bar-wrap">
+          <div class="bar-head">Système — 60%</div>
+          <div class="bar-bg"><div class="bar-fill" style="width: 60%;"></div></div>
+        </div>
+        <div class="bar-wrap">
+          <div class="bar-head">Données — 42%</div>
+          <div class="bar-bg"><div class="bar-fill" style="width: 42%;"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-2">
+      <div class="card">
+        <div class="card-title">Docker</div>
+        <div class="docker-boxes">
+          <span class="d-box"></span><span class="d-box"></span><span class="d-box"></span><span class="d-box"></span>
+          <span class="d-box"></span><span class="d-box"></span><span class="d-box"></span><span class="d-box"></span>
+        </div>
+        <div class="docker-big">8 / 8 <span style="font-size:12px;font-weight:400;color:#64748b;">actifs</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Services</div>
+    <div class="services-grid">
+      <a class="svc-link" href="http://192.168.1.10:8123">
+        <div class="svc-name">Home Assistant</div>
+        <div class="svc-dot">● En ligne</div>
+      </a>
+      <a class="svc-link" href="http://192.168.1.10:8006">
+        <div class="svc-name">Proxmox</div>
+        <div class="svc-dot">● En ligne</div>
+      </a>
+      <a class="svc-link" href="http://192.168.1.10:9000">
+        <div class="svc-name">Portainer</div>
+        <div class="svc-dot">● En ligne</div>
+      </a>
+      <a class="svc-link" href="http://192.168.1.10:3000">
+        <div class="svc-name">Monitoring</div>
+        <div class="svc-dot">● En ligne</div>
+      </a>
+    </div>
+  </div>
+
+  <script>
+    function majHorloge() {
+      var d = new Date();
+      var h = d.getHours();
+      var m = d.getMinutes();
+      var hh = (h < 10 ? "0" : "") + h;
+      var mm = (m < 10 ? "0" : "") + m;
+      document.getElementById("clockTime").innerHTML = hh + ":" + mm;
+      document.getElementById("clockDate").innerHTML = d.toLocaleDateString("fr-FR");
+    }
+    majHorloge();
+    setInterval(majHorloge, 1000);
+  </script>
 </body>
 </html>
-<div class="card" style="width: 100%; float: none; margin-right: 0;">
-  <div class="badge">Maison</div>
-  <div class="title">Température consigne : <span id="tempVal">20.0</span> °C</div>
-  <div class="desc" style="margin-bottom: 12px;">Contrôle chauffage / pièce</div>
-  <button type="button" onclick="changerTemp(-0.5)" style="padding: 10px 18px; font-size: 18px; margin-right: 10px;">-0.5°</button>
-  <button type="button" onclick="changerTemp(0.5)" style="padding: 10px 18px; font-size: 18px; margin-right: 10px;">+0.5°</button>
-  <button type="button" onclick="envoyerTemp()" style="padding: 10px 18px; font-size: 16px;">Appliquer</button>
-  <div id="tempStatus" class="desc" style="margin-top: 10px;">Prêt</div>
-</div>
-
-<script>
-  var tempActuelle = 20.0;
-
-  function changerTemp(delta) {
-    tempActuelle = Math.round((tempActuelle + delta) * 10) / 10;
-    document.getElementById("tempVal").innerHTML = tempActuelle.toFixed(1);
-  }
-
-  function envoyerTemp() {
-    var statusEl = document.getElementById("tempStatus");
-    var xhr = new XMLHttpRequest();
-    xhr.open("POST", "http://192.168.1.50:8123/api/webhook/set_temp", true);
-    xhr.setRequestHeader("Content-Type", "application/json");
-    xhr.onreadystatechange = function () {
-      if (xhr.readyState === 4) {
-        if (xhr.status >= 200 && xhr.status < 300) {
-          statusEl.innerHTML = "Envoyé : " + tempActuelle.toFixed(1) + " °C";
-        } else {
-          statusEl.innerHTML = "Erreur envoi (vérifier l'URL ou le réseau local)";
-        }
-      }
-    };
-    xhr.send(JSON.stringify({ temperature: tempActuelle }));
-  }
-</script>
