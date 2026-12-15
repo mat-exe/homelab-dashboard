@@ -1,1 +1,102 @@
-"<h1>Mon Homelab</h1>" 
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Mon Homelab</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background-color: #0f172a;
+      color: #f8fafc;
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    }
+    .header {
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #1e293b;
+    }
+    .header h1 {
+      margin: 0 0 4px 0;
+      font-size: 26px;
+      font-weight: 600;
+    }
+    .header p {
+      margin: 0;
+      color: #94a3b8;
+      font-size: 14px;
+    }
+    .grid {
+      overflow: hidden;
+    }
+    .card {
+      float: left;
+      width: 48%;
+      margin-right: 4%;
+      margin-bottom: 16px;
+      padding: 16px;
+      background-color: #1e293b;
+      border-radius: 10px;
+      text-decoration: none;
+      color: #f8fafc;
+    }
+    .card:nth-child(2n) {
+      margin-right: 0;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background-color: #14532d;
+      color: #86efac;
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+    .title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .desc {
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>Mon Homelab</h1>
+    <p>Accès rapide — iPad 2</p>
+  </div>
+
+  <div class="grid">
+    <a class="card" href="http://192.168.1.10:8006">
+      <div class="badge">Serveur</div>
+      <div class="title">Proxmox</div>
+      <div class="desc">Machines virtuelles et conteneurs</div>
+    </a>
+
+    <a class="card" href="http://192.168.1.10:8123">
+      <div class="badge">Domotique</div>
+      <div class="title">Home Assistant</div>
+      <div class="desc">Capteurs et automatisations</div>
+    </a>
+
+    <a class="card" href="http://192.168.1.10:9000">
+      <div class="badge">Docker</div>
+      <div class="title">Portainer</div>
+      <div class="desc">Gestion des services</div>
+    </a>
+
+    <a class="card" href="http://192.168.1.10:3000">
+      <div class="badge">Suivi</div>
+      <div class="title">Monitoring</div>
+      <div class="desc">État du réseau et ressources</div>
+    </a>
+  </div>
+</body>
+</html>
