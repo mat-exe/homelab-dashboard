@@ -14,41 +14,22 @@
       color: #1e293b;
       font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
     }
-    .top {
-      overflow: hidden;
-      margin-bottom: 16px;
-    }
+    .top { overflow: hidden; margin-bottom: 16px; }
     .top-left { float: left; }
     .top-right { float: right; text-align: right; }
     .titre { font-size: 22px; font-weight: 600; color: #0f766e; }
     .sous-titre { font-size: 13px; color: #334155; }
     .heure { font-size: 26px; font-weight: 300; color: #0f766e; }
-
     .carte {
       background-color: #ffffff;
       border-radius: 12px;
       padding: 16px;
       margin-bottom: 14px;
     }
-    .carte-titre {
-      font-size: 14px;
-      font-weight: 600;
-      color: #475569;
-      margin-bottom: 10px;
-    }
-    .temp-ligne {
-      overflow: hidden;
-    }
-    .temp-chiffre {
-      float: left;
-      font-size: 36px;
-      font-weight: 600;
-      color: #0f766e;
-    }
-    .temp-boutons {
-      float: right;
-      margin-top: 4px;
-    }
+    .carte-titre { font-size: 14px; font-weight: 600; color: #475569; margin-bottom: 10px; }
+    .temp-ligne { overflow: hidden; }
+    .temp-chiffre { float: left; font-size: 36px; font-weight: 600; color: #0f766e; }
+    .temp-boutons { float: right; margin-top: 4px; }
     .btn {
       display: inline-block;
       padding: 10px 16px;
@@ -60,14 +41,8 @@
       font-weight: 600;
       text-decoration: none;
     }
-    .btn-vert {
-      background-color: #22c55e;
-      color: #ffffff;
-    }
-
-    .grille {
-      overflow: hidden;
-    }
+    .btn-vert { background-color: #22c55e; color: #ffffff; }
+    .grille { overflow: hidden; }
     .lien {
       float: left;
       width: 48%;
@@ -132,20 +107,17 @@
 
   <script>
     var temperature = 20.0;
-
     function majHeure() {
       var d = new Date();
       var h = (d.getHours() < 10 ? "0" : "") + d.getHours();
       var m = (d.getMinutes() < 10 ? "0" : "") + d.getMinutes();
       document.getElementById("heure").innerHTML = h + ":" + m;
     }
-
     function changerTemp(ecart) {
       temperature = Math.round((temperature + ecart) * 10) / 10;
       document.getElementById("temp").innerHTML = temperature.toFixed(1) + "°C";
       document.getElementById("temp-info").innerHTML = "Consigne actuelle : " + temperature.toFixed(1) + "°C";
     }
-
     majHeure();
     setInterval(majHeure, 1000);
   </script>
