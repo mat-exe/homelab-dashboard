@@ -5,50 +5,50 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <title>Homelab</title>
+  <title>Homelab Maison</title>
   <style>
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 16px;
+      padding: 14px;
       background-color: #9be7df;
       color: #1e293b;
       font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
     }
     .topbar {
       overflow: hidden;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
-    .status-left {
+    .top-left {
       float: left;
     }
-    .status-title {
+    .sys-status {
       font-size: 20px;
       font-weight: 600;
       color: #0f766e;
     }
-    .status-sub {
+    .sys-sub {
       font-size: 12px;
-      color: #475569;
+      color: #334155;
     }
-    .clock-right {
+    .top-right {
       float: right;
       text-align: right;
     }
-    .clock-time {
+    .clock-h {
       font-size: 24px;
       font-weight: 300;
       color: #0f766e;
     }
-    .clock-date {
+    .clock-d {
       font-size: 11px;
-      color: #475569;
+      color: #334155;
     }
     .card {
       background-color: #ffffff;
       border-radius: 12px;
       padding: 14px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
     }
     .card-title {
@@ -60,43 +60,110 @@
     .row {
       overflow: hidden;
     }
+    .col-2 {
+      float: left;
+      width: 50%;
+      padding: 0 6px;
+    }
+    .col-2:first-child { padding-left: 0; }
+    .col-2:last-child { padding-right: 0; }
     .col-3 {
       float: left;
       width: 33.33%;
       text-align: center;
-      padding: 6px 4px;
+      padding: 4px;
     }
-    .col-2 {
+
+    /* Lecteur multimédia */
+    .media-wrap {
+      overflow: hidden;
+    }
+    .cover-box {
       float: left;
-      width: 50%;
-      padding: 6px;
+      width: 68px;
+      height: 68px;
+      line-height: 68px;
+      text-align: center;
+      background-color: #fef3c7;
+      border-radius: 8px;
+      font-size: 24px;
+      margin-right: 12px;
     }
+    .media-info {
+      overflow: hidden;
+    }
+    .track-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #0f172a;
+    }
+    .track-artist {
+      font-size: 13px;
+      color: #64748b;
+      margin-bottom: 8px;
+    }
+    .prog-bg {
+      width: 100%;
+      height: 6px;
+      background-color: #e2e8f0;
+      border-radius: 3px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .prog-fill {
+      width: 45%;
+      height: 6px;
+      background-color: #0f172a;
+    }
+    .btn-mini {
+      display: inline-block;
+      padding: 6px 12px;
+      margin-right: 6px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background-color: #f8fafc;
+      color: #0f172a;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    /* Jauges circulaires */
     .ring {
-      width: 72px;
-      height: 72px;
-      line-height: 64px;
-      margin: 0 auto 8px auto;
+      width: 74px;
+      height: 74px;
+      line-height: 66px;
+      margin: 0 auto 6px auto;
       border-radius: 50%;
       border: 4px solid #cbd5e1;
       font-size: 16px;
       font-weight: 600;
       color: #0f172a;
     }
-    .ring-green { border-color: #22c55e; }
-    .ring-teal { border-color: #14b8a6; }
-    .ring-blue { border-color: #3b82f6; }
-    .metric-label {
+    .r-green { border-color: #22c55e; }
+    .r-teal { border-color: #14b8a6; }
+    .r-blue { border-color: #3b82f6; }
+    .m-label {
       font-size: 12px;
+      color: #334155;
+      font-weight: 600;
+    }
+    .m-sub {
+      font-size: 11px;
       color: #64748b;
     }
-    .bar-wrap {
+
+    /* Barres stockage */
+    .bar-item {
       margin-bottom: 10px;
     }
-    .bar-head {
+    .bar-top {
+      overflow: hidden;
       font-size: 12px;
       margin-bottom: 4px;
-      color: #334155;
     }
+    .bar-name { float: left; font-weight: 600; }
+    .bar-val { float: right; color: #475569; }
     .bar-bg {
       width: 100%;
       height: 8px;
@@ -108,31 +175,54 @@
       height: 8px;
       background-color: #16a34a;
     }
-    .docker-boxes {
+
+    /* Docker */
+    .d-grid {
       margin-bottom: 10px;
     }
-    .d-box {
+    .d-cell {
       display: inline-block;
       width: 18px;
-      height: 12px;
+      height: 11px;
       margin-right: 4px;
       margin-bottom: 4px;
       background-color: #22c55e;
       border-radius: 2px;
     }
-    .docker-big {
+    .d-count {
       font-size: 22px;
       font-weight: 600;
       color: #0f172a;
     }
-    .services-grid {
+
+    /* Pi-hole & Météo */
+    .kv-line {
+      overflow: hidden;
+      font-size: 13px;
+      padding: 3px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .kv-k { float: left; color: #64748b; }
+    .kv-v { float: right; font-weight: 600; color: #0f172a; }
+    .weather-temp {
+      font-size: 26px;
+      font-weight: 600;
+      color: #0f172a;
+    }
+    .weather-desc {
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    /* Services */
+    .svc-grid {
       overflow: hidden;
     }
-    .svc-link {
+    .svc-card {
       float: left;
       width: 23.5%;
       margin-right: 2%;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       padding: 10px;
       background-color: #f8fafc;
       border: 1px solid #e2e8f0;
@@ -140,60 +230,86 @@
       text-decoration: none;
       color: #0f172a;
     }
-    .svc-link:nth-child(4n) {
+    .svc-card:nth-child(4n) {
       margin-right: 0;
     }
-    .svc-name {
+    .svc-title {
       font-size: 13px;
       font-weight: 600;
       margin-bottom: 3px;
     }
-    .svc-dot {
+    .svc-state {
       font-size: 11px;
       color: #16a34a;
+    }
+
+    /* Contrôle maison / température */
+    .temp-ctrl {
+      margin-top: 8px;
     }
   </style>
 </head>
 <body>
   <div class="topbar">
-    <div class="status-left">
-      <div class="status-title">System operating normally</div>
-      <div class="status-sub">Homelab — iPad 2</div>
+    <div class="top-left">
+      <div id="sysStatus" class="sys-status">System operating normally</div>
+      <div id="sysSub" class="sys-sub">Maison &amp; Homelab — iPad 2</div>
     </div>
-    <div class="clock-right">
-      <div id="clockTime" class="clock-time">--:--</div>
-      <div id="clockDate" class="clock-date">Chargement...</div>
+    <div class="top-right">
+      <div id="clockH" class="clock-h">--:--</div>
+      <div id="clockD" class="clock-d">--</div>
     </div>
   </div>
 
+  <!-- 1. Lecteur multimédia -->
   <div class="card">
-    <div class="card-title">État système</div>
+    <div class="card-title">Lecture en cours</div>
+    <div class="media-wrap">
+      <div class="cover-box">♪</div>
+      <div class="media-info">
+        <div id="trackTitle" class="track-title">Ambiance Salon</div>
+        <div id="trackArtist" class="track-artist">Lecteur Maison</div>
+        <div class="prog-bg"><div id="progFill" class="prog-fill"></div></div>
+        <a href="#" class="btn-mini" onclick="togglePlay(); return false;">Lecture / Pause</a>
+        <a href="#" class="btn-mini" onclick="changerTemp(-0.5); return false;">Temp -0.5°</a>
+        <a href="#" class="btn-mini" onclick="changerTemp(0.5); return false;">Temp +0.5°</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Jauges CPU / Température maison / RAM -->
+  <div class="card">
+    <div class="card-title">Ressources &amp; Température</div>
     <div class="row">
       <div class="col-3">
-        <div class="ring ring-green">8%</div>
-        <div class="metric-label">CPU</div>
+        <div id="cpuVal" class="ring r-green">8%</div>
+        <div class="m-label">CPU</div>
+        <div id="cpuLoad" class="m-sub">Charge normale</div>
       </div>
       <div class="col-3">
-        <div class="ring ring-teal">37°</div>
-        <div class="metric-label">Température</div>
+        <div id="tempVal" class="ring r-teal">20.5°</div>
+        <div class="m-label">Température</div>
+        <div class="m-sub">Consigne maison</div>
       </div>
       <div class="col-3">
-        <div class="ring ring-blue">53%</div>
-        <div class="metric-label">Mémoire</div>
+        <div id="ramVal" class="ring r-blue">53%</div>
+        <div class="m-label">Mémoire</div>
+        <div id="ramSub" class="m-sub">RAM active</div>
       </div>
     </div>
   </div>
 
+  <!-- 3. Stockage & Docker -->
   <div class="row">
     <div class="col-2">
       <div class="card">
         <div class="card-title">Stockage</div>
-        <div class="bar-wrap">
-          <div class="bar-head">Système — 60%</div>
+        <div class="bar-item">
+          <div class="bar-top"><span class="bar-name">Système</span><span class="bar-val">60.1%</span></div>
           <div class="bar-bg"><div class="bar-fill" style="width: 60%;"></div></div>
         </div>
-        <div class="bar-wrap">
-          <div class="bar-head">Données — 42%</div>
+        <div class="bar-item">
+          <div class="bar-top"><span class="bar-name">Données / NAS</span><span class="bar-val">41.8%</span></div>
           <div class="bar-bg"><div class="bar-fill" style="width: 42%;"></div></div>
         </div>
       </div>
@@ -202,47 +318,89 @@
     <div class="col-2">
       <div class="card">
         <div class="card-title">Docker</div>
-        <div class="docker-boxes">
-          <span class="d-box"></span><span class="d-box"></span><span class="d-box"></span><span class="d-box"></span>
-          <span class="d-box"></span><span class="d-box"></span><span class="d-box"></span><span class="d-box"></span>
+        <div class="d-grid">
+          <span class="d-cell"></span><span class="d-cell"></span><span class="d-cell"></span><span class="d-cell"></span>
+          <span class="d-cell"></span><span class="d-cell"></span><span class="d-cell"></span><span class="d-cell"></span>
+          <span class="d-cell"></span><span class="d-cell"></span><span class="d-cell"></span><span class="d-cell"></span>
         </div>
-        <div class="docker-big">8 / 8 <span style="font-size:12px;font-weight:400;color:#64748b;">actifs</span></div>
+        <div class="d-count">12 / 12 <span style="font-size:12px;font-weight:400;color:#64748b;">running</span></div>
       </div>
     </div>
   </div>
 
+  <!-- 4. Réseau / Filtrage & Météo -->
+  <div class="row">
+    <div class="col-2">
+      <div class="card">
+        <div class="card-title">Filtrage réseau</div>
+        <div class="kv-line"><span class="kv-k">État</span><span class="kv-v" style="color:#16a34a;">Connected</span></div>
+        <div class="kv-line"><span class="kv-k">Requêtes</span><span class="kv-v">64 337</span></div>
+        <div class="kv-line"><span class="kv-k">Bloquées</span><span class="kv-v">6 624</span></div>
+      </div>
+    </div>
+
+    <div class="col-2">
+      <div class="card">
+        <div class="card-title">Météo locale</div>
+        <div class="weather-temp">14°C</div>
+        <div class="weather-desc">Extérieur / Maison — Synchronisé</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Services -->
   <div class="card">
     <div class="card-title">Services</div>
-    <div class="services-grid">
-      <a class="svc-link" href="http://192.168.1.10:8123">
-        <div class="svc-name">Home Assistant</div>
-        <div class="svc-dot">● En ligne</div>
+    <div class="svc-grid">
+      <a class="svc-card" href="http://192.168.1.10:8123">
+        <div class="svc-title">Home Assistant</div>
+        <div class="svc-state">● Actif</div>
       </a>
-      <a class="svc-link" href="http://192.168.1.10:8006">
-        <div class="svc-name">Proxmox</div>
-        <div class="svc-dot">● En ligne</div>
+      <a class="svc-card" href="http://192.168.1.10:8006">
+        <div class="svc-title">Proxmox</div>
+        <div class="svc-state">● Actif</div>
       </a>
-      <a class="svc-link" href="http://192.168.1.10:9000">
-        <div class="svc-name">Portainer</div>
-        <div class="svc-dot">● En ligne</div>
+      <a class="svc-card" href="http://192.168.1.10:9000">
+        <div class="svc-title">Portainer</div>
+        <div class="svc-state">● Actif</div>
       </a>
-      <a class="svc-link" href="http://192.168.1.10:3000">
-        <div class="svc-name">Monitoring</div>
-        <div class="svc-dot">● En ligne</div>
+      <a class="svc-card" href="http://192.168.1.10:3000">
+        <div class="svc-title">Monitoring</div>
+        <div class="svc-state">● Actif</div>
       </a>
     </div>
   </div>
 
   <script>
+    var tempConsigne = 20.5;
+    var lectureActive = true;
+
     function majHorloge() {
-      var d = new Date();
-      var h = d.getHours();
-      var m = d.getMinutes();
+      var now = new Date();
+      var h = now.getHours();
+      var m = now.getMinutes();
       var hh = (h < 10 ? "0" : "") + h;
       var mm = (m < 10 ? "0" : "") + m;
-      document.getElementById("clockTime").innerHTML = hh + ":" + mm;
-      document.getElementById("clockDate").innerHTML = d.toLocaleDateString("fr-FR");
+      document.getElementById("clockH").innerHTML = hh + ":" + mm;
+      document.getElementById("clockD").innerHTML = now.toLocaleDateString("fr-FR");
     }
+
+    function changerTemp(delta) {
+      tempConsigne = Math.round((tempConsigne + delta) * 10) / 10;
+      document.getElementById("tempVal").innerHTML = tempConsigne.toFixed(1) + "°";
+
+      // Envoi optionnel vers votre webhook domotique local (ex: Home Assistant)
+      var xhr = new XMLHttpRequest();
+      xhr.open("POST", "http://192.168.1.10:8123/api/webhook/set_temp", true);
+      xhr.setRequestHeader("Content-Type", "application/json");
+      xhr.send(JSON.stringify({ temperature: tempConsigne }));
+    }
+
+    function togglePlay() {
+      lectureActive = !lectureActive;
+      document.getElementById("trackArtist").innerHTML = lectureActive ? "Lecture en cours" : "En pause";
+    }
+
     majHorloge();
     setInterval(majHorloge, 1000);
   </script>
