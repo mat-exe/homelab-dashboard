@@ -100,3 +100,38 @@
   </div>
 </body>
 </html>
+<div class="card" style="width: 100%; float: none; margin-right: 0;">
+  <div class="badge">Maison</div>
+  <div class="title">Température consigne : <span id="tempVal">20.0</span> °C</div>
+  <div class="desc" style="margin-bottom: 12px;">Contrôle chauffage / pièce</div>
+  <button type="button" onclick="changerTemp(-0.5)" style="padding: 10px 18px; font-size: 18px; margin-right: 10px;">-0.5°</button>
+  <button type="button" onclick="changerTemp(0.5)" style="padding: 10px 18px; font-size: 18px; margin-right: 10px;">+0.5°</button>
+  <button type="button" onclick="envoyerTemp()" style="padding: 10px 18px; font-size: 16px;">Appliquer</button>
+  <div id="tempStatus" class="desc" style="margin-top: 10px;">Prêt</div>
+</div>
+
+<script>
+  var tempActuelle = 20.0;
+
+  function changerTemp(delta) {
+    tempActuelle = Math.round((tempActuelle + delta) * 10) / 10;
+    document.getElementById("tempVal").innerHTML = tempActuelle.toFixed(1);
+  }
+
+  function envoyerTemp() {
+    var statusEl = document.getElementById("tempStatus");
+    var xhr = new XMLHttpRequest();
+    xhr.open("POST", "http://192.168.1.50:8123/api/webhook/set_temp", true);
+    xhr.setRequestHeader("Content-Type", "application/json");
+    xhr.onreadystatechange = function () {
+      if (xhr.readyState === 4) {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          statusEl.innerHTML = "Envoyé : " + tempActuelle.toFixed(1) + " °C";
+        } else {
+          statusEl.innerHTML = "Erreur envoi (vérifier l'URL ou le réseau local)";
+        }
+      }
+    };
+    xhr.send(JSON.stringify({ temperature: tempActuelle }));
+  }
+</script>
