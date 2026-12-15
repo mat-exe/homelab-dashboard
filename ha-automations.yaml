@@ -1,0 +1,34 @@
+automation:
+  - alias: "Dashboard iPad - Régler température"
+    trigger:
+      - platform: webhook
+        webhook_id: set_temp
+        local_only: true
+    action:
+      - service: climate.set_temperature
+        target:
+          entity_id: climate.salon
+        data:
+          temperature: "{{ trigger.json.temperature | float }}"
+
+  - alias: "Dashboard iPad - Actions maison"
+    trigger:
+      - platform: webhook
+        webhook_id: maison_action
+        local_only: true
+    action:
+      - choose:
+          - conditions:
+              - condition: template
+                value_template: "{{ trigger.json.item == 'lampe_salon' }}"
+            sequence:
+              - service: "{{ 'light.turn_on' if trigger.json.state else 'light.turn_off' }}"
+                target:
+                  entity_id: light.lampe_salon
+          - conditions:
+              - condition: template
+                value_template: "{{ trigger.json.item == 'mode_nuit' }}"
+            sequence:
+              - service: "{{ 'input_boolean.turn_on' if trigger.json.state else 'input_boolean.turn_off' }}"
+                target:
+                  entity_id: input_boolean.mode_nuit
